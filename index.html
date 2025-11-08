@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OPTIMA SOLUTIONS LTDA — Conteúdo que Informa e Move Pessoas</title>
+  <meta name="description" content="OPTIMA SOLUTIONS LTDA — desenvolvimento editorial para jornais, revistas, livros e diretórios. Estratégia, produção e tecnologia para publicações impressas e digitais." />
+  <meta name="color-scheme" content="light dark" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <!--
+    Projeto: OPTIMA SOLUTIONS LTDA
+    Setor: Newspaper, Periodical, Book, and Directory Publishers (Publishing Industries)
+    Local: Rua Doutor Celestino, 122, 24020-091, Niterói, Rio
+    E-mail: gabriel@optimasolutionsb.org
+    Observações:
+      - Sem coleta de telefone na UI (compatível com diretrizes Apple Developer).
+      - Acessibilidade: labels, roles, contrastes, prefer-reduced-motion.
+      - Single file (HTML+CSS+JS), rolagem suave, modais acessíveis.
+  -->
+  <style>
+    :root{
+      --ink:#101418;             /* texto principal */
+      --muted:#6b737c;           /* texto secundário */
+      --paper:#eef1ee;           /* cinza claro "papel" */
+      --sage:#dde3dd;            /* cinza-esverdeado (faixa) */
+      --leaf:#213529;            /* verde profundo (hero/footer) */
+      --leaf-ink:#edf3ee;        /* texto sobre verde */
+      --accent:#8fb59a;          /* acento sutil */
+      --ring: 0 0 0 3px rgba(143,181,154,.35);
+      --radius:18px;
+      --shadow:0 10px 30px rgba(0,0,0,.12);
+    }
+
+    /* Reset e base tipográfica */
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+      color:var(--ink);
+      background:#f6f7f6;
+      line-height:1.7;
+      text-rendering:optimizeLegibility;
+    }
+    img{max-width:100%;display:block}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1160px;margin:0 auto;padding:0 22px}
+
+    /* Navbar minimalista */
+    header{
+      position:fixed; inset:0 0 auto 0;
+      height:72px; z-index:50;
+      display:flex; align-items:center;
+      background:linear-gradient(to bottom, rgba(16,20,24,.65), rgba(16,20,24,0));
+      backdrop-filter:saturate(130%) blur(6px);
+      color:#fff;
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .brand{
+      font-weight:700; letter-spacing:.06em; font-size:14px;
+    }
+    nav ul{display:flex; gap:24px; list-style:none; margin:0;padding:0}
+    nav a{
+      font-size:14px; opacity:.9; padding:8px 10px; border-radius:12px;
+      transition:opacity .2s ease, background-color .2s ease, transform .2s ease;
+    }
+    nav a:hover{opacity:1;background:rgba(255,255,255,.12)}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      gap:8px; padding:12px 18px; border-radius:28px; font-weight:600;
+      border:1px solid rgba(255,255,255,.4); color:#fff;
+      transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
+      will-change:transform;
+    }
+    .btn:hover{transform:translateY(-1px); box-shadow:0 8px 20px rgba(0,0,0,.25); background:rgba(255,255,255,.08)}
+    .btn-dark{
+      color:var(--leaf-ink); background:var(--leaf); border:1px solid rgba(0,0,0,.05)
+    }
+    .btn-dark:hover{background:#1a2b21}
+
+    /* Hero inspirado no layout (faixa alta, texto à esquerda) */
+    .hero{
+      position:relative; min-height:82vh; display:grid; place-items:center; color:#fff;
+      background:
+        linear-gradient(to bottom, rgba(16,20,24,.55), rgba(16,20,24,.55)),
+        url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=2400&auto=format&fit=crop');
+      /* imagem temática: pilhas de livros e biblioteca (publicação) */
+      background-size:cover; background-position:center;
+    }
+    .hero .wrap{align-self:end; padding:140px 0 120px}
+    .eyebrow{font-size:18px; letter-spacing:.08em; text-transform:uppercase; opacity:.9}
+    h1{
+      font-size:clamp(36px, 6vw, 72px);
+      line-height:1.05; margin:12px 0 18px; font-weight:800;
+      text-wrap:balance;
+    }
+    .lead{
+      max-width:720px; color:#e8efe9; opacity:.95; margin-bottom:26px
+    }
+
+    /* Faixas intermediárias com tons da paleta */
+    .band{background:var(--sage)}
+    .section{padding:86px 0}
+    .section-title{
+      text-align:center; font-size:28px; letter-spacing:.04em; text-transform:uppercase; color:#4d5a51;
+      margin:0 0 22px;
+    }
+    .section-sub{ text-align:center; color:var(--muted); margin:0 auto 42px; max-width:880px}
+
+    /* Cards */
+    .grid{display:grid; gap:28px}
+    .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media (max-width:980px){ .three{grid-template-columns:1fr 1fr} }
+    @media (max-width:680px){ .three,.two{grid-template-columns:1fr} }
+
+    .card{
+      background:#fff; border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden;
+      display:flex; flex-direction:column; min-height:100%;
+    }
+    .card-img{height:200px; background:#cfd5cf; overflow:hidden}
+    .card-img img{width:100%; height:100%; object-fit:cover}
+    .card-body{padding:22px}
+    .card h3{margin:0 0 10px}
+    .card p{margin:0 0 12px; color:var(--muted)}
+    .chip{
+      display:inline-block; padding:6px 10px; border-radius:999px; font-size:12px;
+      background:var(--paper); border:1px solid #dfe6df; color:#445049
+    }
+
+    /* Bloco destaque "Por dentro de um serviço" (largura assimétrica) */
+    .feature{
+      display:grid; gap:28px; grid-template-columns:1.2fr .8fr; align-items:stretch;
+    }
+    @media (max-width:920px){ .feature{grid-template-columns:1fr} }
+    .feature .media{border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow)}
+    .feature .media img{height:100%; width:100%; object-fit:cover}
+    .feature .copy{
+      background:#ffffff; border-radius:var(--radius); padding:28px; box-shadow:var(--shadow)
+    }
+
+    /* Linha do tempo simples (processo) */
+    .timeline{position:relative; margin:24px 0}
+    .timeline::before{
+      content:""; position:absolute; left:18px; top:0; bottom:0; width:2px; background:#cfd6cf;
+    }
+    .step{
+      position:relative; padding-left:56px; margin:22px 0;
+    }
+    .step::before{
+      content:""; position:absolute; left:11px; top:.35em; width:16px; height:16px; border-radius:50%;
+      background:var(--leaf); outline:3px solid #e7eee8;
+    }
+
+    /* Frases para formulários (copybank) */
+    .copybank{
+      display:grid; gap:16px; grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    @media (max-width:760px){ .copybank{grid-template-columns:1fr} }
+    .copybank p{
+      margin:0; padding:14px 16px; border-radius:14px; background:#fff; border:1px solid #e4ebe4;
+      color:#32413a
+    }
+
+    /* CTA fixo no fim das sections */
+    .cta{
+      display:flex; justify-content:center; gap:14px; margin-top:14px;
+    }
+
+    /* Footer */
+    footer{
+      background:var(--leaf); color:var(--leaf-ink);
+      padding:66px 0 34px;
+    }
+    .footer-grid{
+      display:grid; gap:28px; grid-template-columns:1.2fr .8fr;
+    }
+    @media (max-width:860px){ .footer-grid{grid-template-columns:1fr} }
+
+    .legal{
+      margin-top:18px; font-size:13px; opacity:.9
+    }
+
+    /* Modal base (formulário e sucesso) */
+    .modal{
+      position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:60;
+      background:rgba(16,20,24,.5);
+    }
+    .modal[aria-hidden="false"]{display:flex}
+    .dialog{
+      background:#fff; width:min(640px, 92vw); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,.25);
+      max-height:88vh; overflow:auto;
+    }
+    .dialog header{
+      position:sticky; top:0; height:auto; background:#fff; color:var(--ink);
+      display:flex; align-items:center; justify-content:space-between; padding:16px 18px; backdrop-filter:none;
+    }
+    .dialog header h4{margin:0; font-size:18px}
+    .close{
+      border:none; background:#f0f3f0; border-radius:12px; padding:8px 10px; cursor:pointer
+    }
+    .dialog .content{padding:18px}
+
+    /* Formulário (sem telefone, acessível, compatível Apple) */
+    form{display:grid; gap:14px}
+    label{font-weight:600}
+    input[type="text"], input[type="email"], textarea, select{
+      width:100%; padding:12px 14px; border-radius:12px; border:1px solid #dfe6df; background:#fff;
+      transition:box-shadow .2s ease, border-color .2s ease;
+    }
+    textarea{min-height:140px; resize:vertical}
+    input:focus, textarea:focus, select:focus{outline:none; border-color:#9cc7a6; box-shadow:var(--ring)}
+    .hint{font-size:12px; color:var(--muted)}
+    .actions{display:flex; gap:12px; justify-content:flex-end; margin-top:6px}
+    .ghost{
+      background:transparent; border:1px solid #cfd6cf; color:#2a392f; padding:11px 16px; border-radius:12px;
+    }
+    .primary{
+      background:var(--leaf); color:var(--leaf-ink); border:1px solid #0c140f; padding:12px 18px; border-radius:14px;
+    }
+    .primary:hover{background:#1a2b21}
+
+    /* Preferência de movimento reduzido */
+    @media (prefers-reduced-motion: reduce){
+      *{animation: none!important; transition: none!important}
+      html{scroll-behavior:auto}
+    }
+  </style>
+</head>
+<body>
+  <!-- Navegação -->
+  <header role="banner" aria-label="Navegação principal">
+    <div class="container nav">
+      <div class="brand">OPTIMA SOLUTIONS</div>
+      <nav aria-label="Primária">
+        <ul>
+          <li><a href="#inicio">Início</a></li>
+          <li><a href="#sobre">Nossa Essência</a></li>
+          <li><a href="#servicos">O que Publicamos</a></li>
+          <li><a href="#diferencas">Por que a Optima</a></li>
+          <li><a href="#processo">Como Trabalhamos</a></li>
+          <li><a href="#contato" id="open-contact" class="btn" role="button" aria-haspopup="dialog">Fale Conosco</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="inicio" class="hero" role="region" aria-label="Capa">
+    <div class="container wrap">
+      <p class="eyebrow">É tempo de publicar com propósito</p>
+      <h1>Conteúdo que informa, educa e move pessoas</h1>
+      <p class="lead">
+        Na OPTIMA SOLUTIONS LTDA transformamos ideias em publicações memoráveis — jornais, revistas, livros e diretórios.
+        Aliamos curadoria editorial, design e tecnologia para chegar ao leitor certo, no formato certo, no momento certo.
+      </p>
+      <div class="cta">
+        <a href="#servicos" class="btn">Ver serviços</a>
+        <a href="#sobre" class="btn btn-dark">Conheça nossa visão</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sobre nós -->
+  <section id="sobre" class="section band" role="region" aria-labelledby="t-sobre">
+    <div class="container">
+      <h2 id="t-sobre" class="section-title">Nossa Essência Editorial</h2>
+      <p class="section-sub">
+        Com sede na Rua Doutor Celestino, 122, 24020-091, Niterói (Rio), atuamos na interseção entre jornalismo, literatura e dados.
+        Nascemos como uma equipe de editores e designers que migrou do impresso para o digital sem abrir mão do rigor.
+        Trabalhamos com redações, autores independentes e instituições que desejam publicar com consistência e longevidade.
+        Operamos com processos rastreáveis: da pauta ao ISBN, do estilo à acessibilidade.
+        Entregamos catálogos que crescem sustentáveis, com metadados otimizados para descoberta e distribuição.
+      </p>
+    </div>
+  </section>
+
+  <!-- Serviços -->
+  <section id="servicos" class="section" role="region" aria-labelledby="t-servicos">
+    <div class="container">
+      <h2 id="t-servicos" class="section-title">O que Publicamos & Como Entregamos</h2>
+      <p class="section-sub">
+        Três frentes complementares organizam nosso trabalho. Em cada uma, combinamos estratégia, edição e tecnologia
+        para garantir legibilidade, impacto e resultados mensuráveis.
+      </p>
+
+      <div class="grid three">
+        <!-- Serviço 1 -->
+        <article class="card" aria-labelledby="s1">
+          <div class="card-img">
+            <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1600&auto=format&fit=crop" alt="Mesa de edição com laptop e anotações">
+          </div>
+          <div class="card-body">
+            <span class="chip">Jornais & Revistas</span>
+            <h3 id="s1">Edição e newsroom-as-a-service</h3>
+            <p>
+              Montamos células editoriais para produção recorrente de reportagens, colunas e especiais,
+              com calendário, pauta viva e revisão em duas camadas (copidesque + sensibilidade jurídica).
+            </p>
+            <p>
+              Aplicamos design de informação para capítulos, boxes e infográficos responsivos.
+              Publicação contínua em CMS com validações automáticas de acessibilidade e SEO editorial.
+            </p>
+            <p>
+              Distribuímos newsletters e atomizamos o conteúdo para apps e agregadores, mantendo consistência de estilo.
+            </p>
+          </div>
+        </article>
+
+        <!-- Serviço 2 -->
+        <article class="card" aria-labelledby="s2">
+          <div class="card-img">
+            <img src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?q=80&w=1600&auto=format&fit=crop" alt="Livros empilhados em biblioteca moderna">
+          </div>
+          <div class="card-body">
+            <span class="chip">Livros & Coleções</span>
+            <h3 id="s2">Do original ao ISBN</h3>
+            <p>
+              Acompanhamos autores desde leitura crítica até preparação e revisão, com guia de estilo personalizado.
+              Fazemos diagramação com fontes licenciadas e hierarquia clara para leitura longa.
+            </p>
+            <p>
+              Geramos ePub3 acessível (WCAG), PDF/X para impressão e capas com variações para marketplace.
+              Registramos ISBN/DOI e estruturamos metadados ONIX para descoberta.
+            </p>
+            <p>
+              Disponibilizamos provas digitais com controle de versão e comentários rastreáveis.
+            </p>
+          </div>
+        </article>
+
+        <!-- Serviço 3 -->
+        <article class="card" aria-labelledby="s3">
+          <div class="card-img">
+            <img src="https://images.unsplash.com/photo-1515876305429-1a3b3a50c9a1?q=80&w=1600&auto=format&fit=crop" alt="Dashboard analítico com gráficos e tela de computador">
+          </div>
+          <div class="card-body">
+            <span class="chip">Diretórios & Dados</span>
+            <h3 id="s3">Publicações que funcionam como produto</h3>
+            <p>
+              Criamos diretórios setoriais e anuários com coleta certificada, checagem algorítmica e auditoria humana.
+              Utilizamos pipelines para normalizar nomes, CNPJs e categorias.
+            </p>
+            <p>
+              A experiência final inclui busca facetada, fichas de perfil e gráficos exportáveis.
+              A publicação vira produto: assinaturas, relatórios e APIs.
+            </p>
+            <p>
+              Integramos paywalls leves e medição de engajamento por coorte, sem rastreamento invasivo.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <div class="cta">
+        <a href="#processo" class="btn btn-dark">Veja nosso processo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Diferenciais (Por que escolher / Vantagens) -->
+  <section id="diferencas" class="section band" role="region" aria-labelledby="t-dif">
+    <div class="container">
+      <h2 id="t-dif" class="section-title">Por que a Optima</h2>
+      <p class="section-sub">
+        Não somos uma gráfica nem apenas uma agência de conteúdo. Unimos prática de redação, métodos de produto e governança editorial.
+      </p>
+
+      <div class="grid three">
+        <article class="card">
+          <div class="card-body">
+            <h3>Qualidade com rastreabilidade</h3>
+            <p>
+              Cada entrega vem com checklist de estilo, changelog e créditos. Do primeiro rascunho ao arquivo final,
+              você sabe quem editou, quando revisou e o que mudou.
+            </p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-body">
+            <h3>Distribuição que encontra leitores</h3>
+            <p>
+              Metadados ONIX, schema.org, títulos pensados para contexto e consistência de autoria.
+              O resultado: melhor descoberta orgânica e relatórios que mostram o que performa.
+            </p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-body">
+            <h3>Acessibilidade como padrão</h3>
+            <p>
+              Contrast ratio, texto alternativo, navegação por teclado e ePub3 acessível.
+              Publicar para todos amplia alcance e respeita diretrizes internacionais.
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature: detalhando um serviço -->
+  <section id="feature" class="section" role="region" aria-labelledby="t-feature">
+    <div class="container feature">
+      <div class="media" aria-hidden="true">
+        <img src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=1600&auto=format&fit=crop" alt="Editor revisando provas impressas" />
+      </div>
+      <div class="copy">
+        <h2 id="t-feature" class="section-title" style="text-align:left;margin-bottom:8px">Edição com responsabilidade</h2>
+        <p style="margin-top:0;color:var(--muted)">
+          Nosso método de edição para reportagens sensíveis e obras longas.
+        </p>
+        <p>
+          <strong>Duas camadas de revisão:</strong> copidesque para clareza e consistência; revisão técnica para termos,
+          nomes próprios e referências. Em peças investigativas, aplicamos uma terceira leitura jurídica preventiva.
+        </p>
+        <p>
+          <strong>Fatos checados:</strong> cruzamento com bases públicas e contato com fontes para confirmação.
+          Todo claim relevante ganha evidência e link de verificação quando aplicável.
+        </p>
+        <p>
+          <strong>Transparência com o autor:</strong> sugerimos alterações como “sugestões” com notas de intenção,
+          preservando voz e ritmo originais.
+        </p>
+        <p class="hint">
+          Ferramentas: estilos do Word/Docs + InDesign, scripts para ePub3, validação ACE by DAISY e pré-voo PDF/X.
+        </p>
+        <div class="cta">
+          <a href="#contato" class="btn btn-dark" id="open-contact-2" aria-haspopup="dialog">Quero falar sobre um projeto</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Processo -->
+  <section id="processo" class="section band" role="region" aria-labelledby="t-proc">
+    <div class="container">
+      <h2 id="t-proc" class="section-title">Como Trabalhamos (3 Etapas)</h2>
+      <p class="section-sub">
+        Um fluxo enxuto, com checkpoints claros e entregas verificáveis.
+      </p>
+
+      <div class="timeline" aria-label="Linha do tempo do processo">
+        <div class="step">
+          <h3>1) Imersão e escopo</h3>
+          <p class="hint">
+            Levantamos objetivos, público e canais. Reunimos materiais, base de fontes e definimos padrões de estilo e acessibilidade.
+            Fechamos cronograma e responsáveis.
+          </p>
+        </div>
+        <div class="step">
+          <h3>2) Produção e design</h3>
+          <p class="hint">
+            Redação com edição contínua, checagem de fatos e diagramação. Versões numeradas e provas digitais assinadas.
+            Validações automáticas de SEO e acessibilidade.
+          </p>
+        </div>
+        <div class="step">
+          <h3>3) Publicação e continuidade</h3>
+          <p class="hint">
+            Geração de ePub3/PDF, registro de ISBN/DOI, metadados ONIX, publicação em CMS e marketplaces.
+            Entregamos relatório de desempenho e plano de ciclo seguinte.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Banco de frases para formulários (para o time do cliente reutilizar) -->
+  <section id="frases" class="section" role="region" aria-labelledby="t-frases">
+    <div class="container">
+      <h2 id="t-frases" class="section-title">Frases úteis para formulários</h2>
+      <p class="section-sub">Um pequeno banco de mensagens para facilitar interações com leitores e autores.</p>
+      <div class="copybank">
+        <p><strong>Assunto:</strong> Proposta de pauta para a seção de Cultura</p>
+        <p><strong>Assunto:</strong> Original para avaliação — romance histórico</p>
+        <p><strong>Mensagem:</strong> Olá! Gostaria de receber a mídia kit atualizada e calendário editorial.</p>
+        <p><strong>Mensagem:</strong> Envio em anexo sinopse e três capítulos para leitura crítica.</p>
+        <p><strong>Mensagem:</strong> Temos um diretório setorial e buscamos atualização de dados da sua organização.</p>
+        <p><strong>Mensagem:</strong> Poderia confirmar grafia correta de nomes e cargos para publicação?</p>
+      </div>
+      <div class="cta">
+        <a id="open-contact-3" class="btn btn-dark" href="#contato" aria-haspopup="dialog">Abrir formulário de contato</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contatos -->
+  <footer id="contato" role="contentinfo" aria-labelledby="t-contato">
+    <div class="container footer-grid">
+      <div>
+        <h2 id="t-contato" style="margin-top:0">Vamos publicar algo importante?</h2>
+        <p>
+          Preferimos conversas objetivas por e-mail e protótipos rápidos. Conte sobre seu público, prazo e formato desejado
+          e retornaremos com um caminho claro.
+        </p>
+        <p class="legal">
+          Endereço: Rua Doutor Celestino, 122, 24020-091, Niterói, Rio<br/>
+          E-mail: <a href="mailto:gabriel@optimasolutionsb.org" rel="nofollow">gabriel@optimasolutionsb.org</a>
+        </p>
+        <div class="cta">
+          <a id="open-contact-4" class="btn" href="#contato" aria-haspopup="dialog">Escrever mensagem</a>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-body">
+            <h3>Privacidade e conformidade</h3>
+            <p>
+              Coletamos apenas o necessário para responder ao seu contato. Não pedimos telefone e não
+              realizamos rastreamento invasivo. Você pode solicitar remoção dos dados a qualquer momento.
+            </p>
+            <p class="hint">Compatível com diretrizes de revisão de apps Apple (sem coleta de número de telefone no formulário).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="container" style="margin-top:32px;border-top:1px solid rgba(255,255,255,.2);padding-top:18px">
+      <small>© <span id="y"></span> OPTIMA SOLUTIONS LTDA. Todos os direitos reservados.</small>
+    </div>
+  </footer>
+
+  <!-- Modal: Formulário de Contato -->
+  <div class="modal" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-title" aria-hidden="true">
+    <div class="dialog">
+      <header>
+        <h4 id="contact-title">Escreva para a Optima</h4>
+        <button class="close" type="button" aria-label="Fechar" data-close>Fechar</button>
+      </header>
+      <div class="content">
+        <form id="contact-form" novalidate>
+          <!-- Campo assunto -->
+          <div>
+            <label for="assunto">Assunto</label>
+            <input id="assunto" name="assunto" type="text" autocomplete="off" required
+                   placeholder="Ex.: Proposta de pauta / Avaliação de original" />
+            <div class="hint">Diga em poucas palavras o objetivo da sua mensagem.</div>
+          </div>
+          <!-- Campo e-mail -->
+          <div>
+            <label for="email">Seu e-mail</label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required
+                   placeholder="voce@exemplo.com" />
+            <div class="hint">Usaremos este e-mail apenas para responder ao seu contato.</div>
+          </div>
+          <!-- Campo tipo -->
+          <div>
+            <label for="tipo">Tipo de projeto</label>
+            <select id="tipo" name="tipo" required>
+              <option value="">Selecione…</option>
+              <option>Jornal/Revista</option>
+              <option>Livro (ficção ou não ficção)</option>
+              <option>Diretório/Anuário</option>
+              <option>Outro formato</option>
+            </select>
+          </div>
+          <!-- Campo mensagem -->
+          <div>
+            <label for="mensagem">Mensagem</label>
+            <textarea id="mensagem" name="mensagem" required placeholder="Conte o essencial: público, objetivo, prazo e referências."></textarea>
+          </div>
+          <!-- Consentimento -->
+          <div>
+            <label>
+              <input type="checkbox" id="consent" required />
+              Concordo em enviar meus dados para contato e compreendo a política de privacidade.
+            </label>
+          </div>
+          <!-- Ações -->
+          <div class="actions">
+            <button type="button" class="ghost" data-close>Cancelar</button>
+            <button type="submit" class="primary">Enviar mensagem</button>
+          </div>
+          <p class="hint">Observação: não pedimos número de telefone. Responderemos por e-mail.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Sucesso -->
+  <div class="modal" id="success-modal" role="dialog" aria-modal="true" aria-labelledby="success-title" aria-hidden="true">
+    <div class="dialog">
+      <header>
+        <h4 id="success-title">Mensagem enviada</h4>
+        <button class="close" type="button" aria-label="Fechar" data-close>Fechar</button>
+      </header>
+      <div class="content">
+        <p>
+          Obrigado por escrever para a OPTIMA SOLUTIONS LTDA. Nosso time retornará no seu e-mail
+          em até 2 dias úteis com próximos passos claros.
+        </p>
+        <div class="actions">
+          <button class="primary" data-close>Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Ano no rodapé
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    // Rolagem suave + foco acessível nas seções
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', e=>{
+        const id = a.getAttribute('href').slice(1);
+        const target = document.getElementById(id);
+        if(target){
+          e.preventDefault();
+          target.scrollIntoView({behavior:'smooth', block:'start'});
+          // mover foco após a rolagem (acessibilidade)
+          setTimeout(()=>{ target.setAttribute('tabindex','-1'); target.focus({preventScroll:true}); }, 560);
+        }
+      });
+    });
+
+    // Abrir modal de contato por múltiplos gatilhos
+    const openers = ['open-contact','open-contact-2','open-contact-3','open-contact-4']
+      .map(id=>document.getElementById(id)).filter(Boolean);
+    const contactModal = document.getElementById('contact-modal');
+    const successModal = document.getElementById('success-modal');
+
+    function openModal(m){
+      m.setAttribute('aria-hidden','false');
+      // Foco no primeiro campo do formulário quando for o modal de contato
+      const first = m.querySelector('input, textarea, select, button');
+      if(first){ setTimeout(()=>first.focus(), 60); }
+      document.body.style.overflow='hidden';
+    }
+    function closeModal(m){
+      m.setAttribute('aria-hidden','true');
+      document.body.style.overflow='';
+    }
+
+    openers.forEach(btn=>btn.addEventListener('click', e=>{
+      e.preventDefault();
+      openModal(contactModal);
+    }));
+
+    // Botões de fechar (ambos modais)
+    document.querySelectorAll('[data-close]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        closeModal(contactModal);
+        closeModal(successModal);
+      });
+    });
+
+    // Fechar ao clicar fora do diálogo
+    [contactModal, successModal].forEach(m=>{
+      m.addEventListener('click', (e)=>{
+        if(e.target === m){ closeModal(m); }
+      });
+      // Esc para fechar
+      document.addEventListener('keydown', (ev)=>{
+        if(ev.key === 'Escape'){ closeModal(m); }
+      });
+    });
+
+    // Envio do formulário (sem telefone; simulação com modal de sucesso)
+    const form = document.getElementById('contact-form');
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+
+      // Validação simples sem APIs externas
+      const required = ['assunto','email','tipo','mensagem'];
+      let ok = true;
+      required.forEach(id=>{
+        const el = document.getElementById(id);
+        if(!el.value.trim()){
+          ok = false;
+          el.setAttribute('aria-invalid','true');
+          el.style.borderColor = '#c05656';
+        }else{
+          el.removeAttribute('aria-invalid');
+          el.style.borderColor = '#dfe6df';
+        }
+      });
+      const consent = document.getElementById('consent');
+      if(!consent.checked){ ok=false; consent.focus(); }
+
+      if(!ok) return;
+
+      // Simula envio e mostra o modal de sucesso
+      closeModal(contactModal);
+      openModal(successModal);
+
+      // Limpa campos depois
+      form.reset();
+    });
+  </script>
+</body>
+</html>
